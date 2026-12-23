@@ -1,3 +1,12 @@
 # originais da camera: ficam no disco, nao precisam ir pro GitHub
 assets/fusca/*.JPG
 assets/fusca/*.MPG
+
+# prints que o app do Claude salva na pasta
+Claude outputs/
+
+# originais pesados que viraram versao web: o site nao usa nenhum deles
+assets/lavemeu.jpg
+assets/queimadas.jfif
+assets/store/rotating_dollar_sign.gif
+assets/store/870813277972907837.jfif

@@ -265,10 +265,39 @@ window.VI = (function () {
   }
 
   /* ---------- abrir / fechar ---------- */
+  /* A coreografia e montada a partir do topo do documento, e o vi-on
+     trava o scroll. Entao leva o visitante pro topo primeiro e so
+     depois comeca a festa, senao a danca acontece fora da tela.      */
+  function toTop(done) {
+    var fired = false, bail;
+    function y() { return window.pageYOffset || document.documentElement.scrollTop || 0; }
+    function finish() {
+      if (fired) return;
+      fired = true;
+      clearTimeout(bail);
+      window.removeEventListener("scroll", onScroll);
+      window.scrollTo(0, 0);
+      done();
+    }
+    function onScroll() { if (y() < 2) finish(); }
+
+    var reduce = false;
+    try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (y() < 2 || reduce) { window.scrollTo(0, 0); done(); return; }
+
+    bail = setTimeout(finish, 900);   // navegador sem scroll suave nao segura a festa
+    window.addEventListener("scroll", onScroll, { passive: true });
+    try { window.scrollTo({ top: 0, left: 0, behavior: "smooth" }); } catch (e) { finish(); }
+  }
+
   function open(opts) {
     if (on) return;
-    opts = opts || {};
     on = true;
+    opts = opts || {};
+    toTop(function () { if (on) start(opts); });
+  }
+
+  function start(opts) {
     editing = !!opts.editing;
 
     try { if (window.SomExe && window.SomExe.isPlaying && window.SomExe.isPlaying()) window.SomExe.pause(); } catch (e) {}
