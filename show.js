@@ -266,35 +266,31 @@ window.VI = (function () {
 
   /* ---------- abrir / fechar ---------- */
   /* A coreografia e montada a partir do topo do documento, e o vi-on
-     trava o scroll. Entao leva o visitante pro topo primeiro e so
-     depois comeca a festa, senao a danca acontece fora da tela.      */
-  function toTop(done) {
-    var fired = false, bail;
-    function y() { return window.pageYOffset || document.documentElement.scrollTop || 0; }
-    function finish() {
-      if (fired) return;
-      fired = true;
-      clearTimeout(bail);
-      window.removeEventListener("scroll", onScroll);
-      window.scrollTo(0, 0);
-      done();
-    }
-    function onScroll() { if (y() < 2) finish(); }
+     trava a rolagem. Entao pula pro topo antes de comecar, senao a
+     danca acontece fora da tela.
 
-    var reduce = false;
-    try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-    if (y() < 2 || reduce) { window.scrollTo(0, 0); done(); return; }
-
-    bail = setTimeout(finish, 900);   // navegador sem scroll suave nao segura a festa
-    window.addEventListener("scroll", onScroll, { passive: true });
-    try { window.scrollTo({ top: 0, left: 0, behavior: "smooth" }); } catch (e) { finish(); }
+     O pulo e instantaneo de proposito: o CSS tem
+     html { scroll-behavior: smooth }, o que deixa ATE o scrollTo
+     comum animado. Se a animacao ainda estivesse rolando quando o
+     overflow: hidden do vi-on entrasse, ela morria no meio e a
+     pagina ficava onde estava. Desligar o smooth na mao durante o
+     pulo resolve, e de quebra o corte seco combina com o clipe.   */
+  function toTop() {
+    var html = document.documentElement;
+    var prev = html.style.scrollBehavior;
+    html.style.scrollBehavior = "auto";
+    try { window.scrollTo(0, 0); } catch (e) {}
+    html.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+    html.style.scrollBehavior = prev;
   }
 
   function open(opts) {
     if (on) return;
     on = true;
     opts = opts || {};
-    toTop(function () { if (on) start(opts); });
+    toTop();
+    start(opts);
   }
 
   function start(opts) {
